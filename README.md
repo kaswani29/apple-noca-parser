@@ -28,7 +28,9 @@ Running GUI parsing on Apple Silicon Vision ANE frees 4–6 GB of discrete GPU V
 
 ## Install via Homebrew
 
-The repository doubles as a [Homebrew tap](https://docs.brew.sh/Taps). Once the formula lands on `main`, install the development build while the v0.2.0 release archive and checksum are pending.
+The repository doubles as a [Homebrew tap](https://docs.brew.sh/Taps) via [`Formula/apple-noca-parser.rb`](Formula/apple-noca-parser.rb) — install from `HEAD` today while the tagged v0.2.0 release archive checksum is pending.
+
+> Looking for a full macOS computer-use engine (AX + Vision ANE fusion, safe zero-cursor actions, 3-tier pluggable brain, MCP + NOCA)? Check out our companion flagship repo: **[`kaswani29/apple-use`](https://github.com/kaswani29/apple-use)**.
 
 ```sh
 brew tap kaswani29/apple-noca-parser https://github.com/kaswani29/apple-noca-parser.git

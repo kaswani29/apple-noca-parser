@@ -2,3 +2,10 @@
 .swiftpm/
 codex_summary.md
 .DS_Store
+scratch/
+*.tmp
+response*.json
+req.json
+!assets/
+!assets/*.png
+!assets/*.gif

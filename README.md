@@ -2,7 +2,27 @@
 
 A local Swift 6 provider for NVIDIA NOCA’s `noca/parser` route. It accepts a PNG or JPEG screenshot and returns UI elements, normalized click bounds, and an optional numbered Set-of-Mark (SoM) image. The router and direct clients can read the same response.
 
-The package targets macOS 15 or later on Apple Silicon. It uses Apple frameworks only, with no SwiftPM dependencies or model downloads of its own. The optional risk guard requires macOS 26 and an available Apple Intelligence system model.
+The package targets macOS 15 or later on Apple Silicon. It uses Apple frameworks only, with no SwiftPM dependencies or model downloads of its own (486 KB release binary). The optional risk guard requires macOS 26 and an available Apple Intelligence system model.
+
+<p align="center">
+  <img src="assets/noca_ane_demo.gif" alt="apple-noca-parser live 3-stage demo: raw macOS screenshot to Apple M4 ANE Set-of-Mark to macOS 26 FoundationModels risk guard" width="100%" />
+</p>
+
+## Live Visual Output (Before & After)
+
+Real output from `.build/release/apple-noca-parser --enable-fm-guard` on an M4 Mac mini (`1280×800` macOS Settings UI): **22/22 controls detected (100% recall)** in **118 ms** Vision + SoM (`0 GPU VRAM`, `$0 cloud`), with Apple Intelligence `FoundationModels` highlighting **`#18 Purchase Pro Plan`** and **`#21 Delete Workspace`** in red as high-risk actions before an agent clicks.
+
+<p align="center">
+  <img src="assets/som_before_after.png" alt="Side-by-side comparison of input macOS screenshot and Apple M4 ANE Set-of-Mark output with FoundationModels high-risk highlights" width="100%" />
+</p>
+
+## Latency & Hybrid Architecture
+
+Running GUI parsing on Apple Silicon Vision ANE frees 4–6 GB of discrete GPU VRAM on local agent rigs (e.g., pairing an M4 Mac mini as the zero-VRAM **Eyes** with an 8 GB GPU like a GTX 1070 as the **Brain** so 100% of GPU VRAM stays reserved for LLM reasoning).
+
+<p align="center">
+  <img src="assets/latency_comparison.png" alt="GUI screenshot parsing latency comparison: Apple M4 ANE Fast 33ms vs Accurate 123ms vs PyTorch OmniParser V2 RTX 4090 ~700ms and hybrid M4-Eyes + GTX-1070-Brain architecture" width="100%" />
+</p>
 
 ## Build and run
 

@@ -1,0 +1,4 @@
+.build/
+.swiftpm/
+codex_summary.md
+.DS_Store

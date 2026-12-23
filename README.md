@@ -1,10 +1,10 @@
-# Apple NOCA Parser — 33 ms Zero-VRAM Screen Parser for NVIDIA NOCA on Apple Silicon
+# Apple NOCA Parser · v0.2.0
 
 [![CI](https://github.com/kaswani29/apple-noca-parser/actions/workflows/ci.yml/badge.svg)](https://github.com/kaswani29/apple-noca-parser/actions/workflows/ci.yml)
 
-**Turn any Apple Silicon Mac into the zero-VRAM "Eyes" for NVIDIA NOCA.** A 486 KB native Swift 6 drop-in provider for `noca/parser` powered by Apple's Vision Neural Engine: accepts a PNG/JPEG screenshot and returns UI elements, normalized click bounds, and an optional numbered Set-of-Mark (SoM) image in **33–123 ms/frame** — keeping 100% of your discrete GPU VRAM free for the LLM.
+Turn a screenshot into UI labels, normalized click bounds, and an optional numbered Set-of-Mark (SoM) image. Run a [single CLI command](#standalone-cli), give an agent [two MCP tools](#native-stdio-mcp-server), or use the default [NVIDIA NOCA HTTP server](#nvidia-noca-http-server) as a drop-in `noca/parser` provider.
 
-The package targets macOS 15 or later on Apple Silicon. It uses Apple frameworks only, with no SwiftPM dependencies or model downloads of its own (486 KB release binary). The optional risk guard requires macOS 26 and an available Apple Intelligence system model.
+**Apple Silicon · macOS 15+ · Swift 6 · no external SwiftPM dependencies.** Apple Vision processes screenshots locally. The optional risk guard needs macOS 26 and an available Apple Intelligence system model. PNG and JPEG inputs are limited to 64 million pixels.
 
 <p align="center">
   <img src="assets/noca_ane_demo.gif" alt="apple-noca-parser live 3-stage demo: raw macOS screenshot to Apple M4 ANE Set-of-Mark to macOS 26 FoundationModels risk guard" width="100%" />
@@ -26,11 +26,113 @@ Running GUI parsing on Apple Silicon Vision ANE frees 4–6 GB of discrete GPU V
   <img src="assets/latency_comparison.png" alt="GUI screenshot parsing latency comparison: Apple M4 ANE Fast 33ms vs Accurate 123ms vs PyTorch OmniParser V2 RTX 4090 ~700ms and hybrid M4-Eyes + GTX-1070-Brain architecture" width="100%" />
 </p>
 
-## Build and run
+## Install via Homebrew
+
+The repository doubles as a [Homebrew tap](https://docs.brew.sh/Taps). Once the formula lands on `main`, install the development build while the v0.2.0 release archive and checksum are pending.
 
 ```sh
+brew tap kaswani29/apple-noca-parser https://github.com/kaswani29/apple-noca-parser.git
+brew install --HEAD kaswani29/apple-noca-parser/apple-noca-parser
+apple-noca-parser --version
+```
+
+After the tag and checksum are published, omit `--HEAD` for the stable release. To run the HTTP listener at login, use `brew services start apple-noca-parser`. Stop it with `brew services stop apple-noca-parser` before running another listener on the same port.
+
+### Build from source
+
+Use Xcode or the standalone Swift 6 Command Line Tools. From a checkout, run the last three commands.
+
+```sh
+git clone https://github.com/kaswani29/apple-noca-parser.git
+cd apple-noca-parser
 swift build -c release
-.build/release/apple-noca-parser
+export PATH="$PWD/.build/release:$PATH"
+apple-noca-parser --version
+```
+
+## Standalone CLI
+
+```sh
+apple-noca-parser parse screenshot.png --som out.png --accurate --enable-fm-guard --json
+```
+
+Omit `--json` for a summary with dimensions, timings, IDs, normalized bounds, labels and risk badges. For a quick text-only pass, use `apple-noca-parser parse --fast screenshot.png`. Options can go before or after the input path. The default is accurate OCR. Both `--ocr-level fast|accurate` and `--max-elements N` work here too.
+
+`--som` creates missing parent directories. A `.jpg` or `.jpeg` output selects JPEG, otherwise the parser writes PNG. Override this with `--som-format png|jpeg`. Without `--som`, rendering is skipped. JSON output is one line with the [HTTP response fields](#example-response), omitting `som_image_base64` and adding `som_path` when the image is saved. Errors go to stderr with a nonzero exit status.
+
+## Native stdio MCP server
+
+Run `apple-noca-parser mcp` as a local subprocess. It speaks newline-delimited JSON-RPC 2.0 on stdin/stdout. It supports the **2025-11-25** `initialize` handshake and **2026-07-28** `server/discover` with stateless `tools/list` and `tools/call` requests carrying `_meta["io.modelcontextprotocol/protocolVersion"]`. Notifications receive no reply. No HTTP listener is needed.
+
+| Tool | Input |
+| --- | --- |
+| `parse_screenshot` | Required `image_path` to a local PNG or JPEG. Absolute paths and `~/` work. |
+| `capture_and_parse_screen` | Captures the current Mac screen, parses it and removes the temporary files. |
+
+Both accept optional `mode` (`fast` or `accurate`), `draw_som` (default `false`) and `enable_risk_guard` (boolean). The response starts with compact JSON text. With `draw_som: true`, a second content block holds the numbered PNG. The server accepts `--ocr-level`, `--max-elements` and `--enable-fm-guard` as defaults. A tool error returns `isError: true` with a text explanation.
+
+Allow screen capture for the host app under **System Settings > Privacy & Security > Screen & System Audio Recording**. Grant these tools only to trusted clients. A client can read local screenshots and receive screen contents, which it may forward to its model provider.
+
+The examples use the Apple Silicon Homebrew path. For a source build, replace it with the absolute path from `command -v apple-noca-parser`. Merge entries into existing client configuration files.
+
+### Claude Code
+
+```sh
+claude mcp add --transport stdio apple-noca-parser -- /opt/homebrew/bin/apple-noca-parser mcp
+```
+
+### Cursor
+
+Add this to `.cursor/mcp.json` in your project.
+
+```json
+{
+  "mcpServers": {
+    "apple-noca-parser": {
+      "command": "/opt/homebrew/bin/apple-noca-parser",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+### OpenCode
+
+Add a local server to `opencode.json`.
+
+```json
+{
+  "mcp": {
+    "apple-noca-parser": {
+      "type": "local",
+      "command": ["/opt/homebrew/bin/apple-noca-parser", "mcp"],
+      "enabled": true
+    }
+  }
+}
+```
+
+### Antigravity
+
+Open the MCP Servers panel and edit its `mcp_config.json`.
+
+```json
+{
+  "mcpServers": {
+    "apple-noca-parser": {
+      "command": "/opt/homebrew/bin/apple-noca-parser",
+      "args": ["mcp", "--enable-fm-guard"]
+    }
+  }
+}
+```
+
+## NVIDIA NOCA HTTP server
+
+With no subcommand, the parser starts the existing HTTP server. The following command makes the default address and port explicit.
+
+```sh
+apple-noca-parser --host 127.0.0.1 --port 8095
 ```
 
 The default listener is `127.0.0.1:8095`. Stop it with Ctrl-C or SIGTERM. It serves one HTTP request per TCP connection and handles connections concurrently. Keep it on loopback unless you provide network access controls. The endpoint accepts screenshots without authentication or TLS.
@@ -57,7 +159,7 @@ Build the release binary first and stop any foreground parser using the same por
 
 The agent runs with your user account and writes logs to `~/Library/Logs/apple-noca-parser`. Use `./scripts/install_launchagent.sh --help` to see the available options.
 
-## Connect NOCA
+### Connect NOCA
 
 Run these commands where the NOCA router can reach the Mac at the specified loopback address.
 
@@ -69,7 +171,7 @@ noca sandbox create --parser
 
 The router sends its POST directly to the provider URL, including `/parse`. If the router runs inside another machine or container, its loopback address points to that environment.
 
-## HTTP API
+### HTTP API
 
 Check liveness with `curl -sS http://127.0.0.1:8095/health`. The response is `{"status":"ok","engine":"apple-vision-ane"}`. This checks the HTTP service only.
 
@@ -145,6 +247,38 @@ Errors have an `error` string. Malformed requests and invalid images return 400,
 4. With `--enable-fm-guard`, the on-device model receives batches of IDs, types and truncated labels. A successful assessment adds `risk` (`none`, `low`, `medium`, or `high`) and a short `risk_reason` for flagged elements. If the model is unavailable or generation fails, parsing continues without risk fields. Check `fm_guard.used` and `status` before relying on an empty `flagged_ids` list. Risk labels are advisory.
 5. Core Graphics and Core Text draw two-pixel borders and numbered badges. High risk is red, buttons blue, text green, and icons and inputs orange. ImageIO encodes the result. No AppKit event loop is needed.
 
+## 5-Scenario Apple M4 ANE Benchmark
+
+Measured on an **Apple M4 Mac mini** running **macOS 26.5.2** (612 KB release binary, `apple-noca-parser 0.2.0`, 3 measured runs per mode after 1 warmup run). Unlike the warm HTTP daemon timing above, CLI wall time includes **process launch, disk image I/O, Vision OCR + rectangle detection, SoM PNG encoding, and JSON output**. Full samples live in [`benchmarks/m4_ane_benchmark.json`](benchmarks/m4_ane_benchmark.json).
+
+<p align="center">
+  <img src="assets/m4_5scenario_benchmark.png" alt="5-scenario Apple M4 Mac mini benchmark chart for apple-noca-parser v0.2.0 covering fast OCR, accurate OCR, peak RSS, element counts, and FoundationModels risk guard" width="100%" />
+</p>
+
+<!-- BENCHMARK_TABLE -->
+| Scenario | Pixels | Elements (fast / acc) | Fast median (RSS) | Accurate median (RSS) | Accurate + FM guard |
+| --- | --- | :---: | ---: | ---: | ---: |
+| Settings, Retina | 2560×1600 | 37 / 37 | 175.5 ms (114.8 MiB) | 360.4 ms (137.9 MiB) | — |
+| Settings, standard | 1280×800 | 36 / 36 | 140.3 ms (63.1 MiB) | 386.3 ms (86.9 MiB) | — |
+| Dark code IDE | 1920×1080 | 68 / 77 | 175.9 ms (88.1 MiB) | 404.2 ms (114.4 MiB) | — |
+| Browser checkout | 1440×900 | 39 / 42 | 149.6 ms (67.2 MiB) | 328.7 ms (90.8 MiB) | 9,083.4 ms (19 flagged) |
+| Confirmation dialog | 800×600 | 8 / 8 | 120.8 ms (46.7 MiB) | 237.8 ms (64.7 MiB) | 1,117.0 ms (2 flagged) |
+<!-- /BENCHMARK_TABLE -->
+
+> **FoundationModels caveat (honest finding):** The optional on-device macOS 26 `SystemLanguageModel` guard runs locally with zero cloud calls, excludes `.icon`/`.input` elements so raw form values and unlabeled icons are never sent, and flagged both `Purchase $299` and `Delete Account` on `browser_checkout` and `Erase Disk` on `modal_dialog`. However, as a small on-device model it **over-flagged nearby labels** (`browser_checkout`: 19 total including prices/titles/headings; `modal_dialog`: `Disk Utility` alongside `Erase Disk`) and exhibited high latency variance (up to 48.4 s on one checkout sample). Keep `--enable-fm-guard` off for latency-critical loops and treat its risk labels as strictly advisory.
+
+Build the release executable and run outside a restricted sandbox on macOS. The Python 3.9+ script uses only the standard library. It compiles a small Core Graphics/Core Text renderer once in a temporary directory. It does not capture your desktop or need Screen Recording permission.
+
+```sh
+swift build -c release
+./scripts/benchmark_m4_scenarios.py --runs 3 --warmup --keep-images /tmp/noca-fixtures
+./scripts/benchmark_m4_scenarios.py --from-json
+```
+
+The default is three measured runs per mode. `--warmup` discards one extra run per mode and scenario. `--keep-images` retains the input PNGs. The script writes `benchmarks/m4_ane_benchmark.json` and `assets/m4_5scenario_benchmark.png`. Use `--from-json [FILE]` to rebuild only the chart. It tries headless Chrome, then `rsvg-convert`, then the native renderer.
+
+The JSON preserves all samples and reports median, minimum and maximum wall time in milliseconds. Stage timings, element count, guard status, flagged IDs and labels, and peak RSS (macOS `/usr/bin/time -l` bytes converted to MiB) come from the sample closest to the median. Check `fm_guard.used` before interpreting an empty flag list. Vision chooses compute devices automatically.
+
 ## Tests
 
 With full Xcode selected, run `swift test`. With standalone Swift 6.3.3 Command Line Tools, pass the framework path to SwiftPM’s generated test runner so it discovers Swift Testing.
@@ -155,7 +289,7 @@ swift test -Xswiftc -F/Library/Developer/CommandLineTools/Library/Developer/Fram
 
 The standalone SDK also omits the Foundation Models macro plugin. Its build uses explicit `Generable` conformances with the same guided fields as the Xcode `@Generable` types.
 
-Tests cover geometry, fusion, suppression, reading order, HTTP framing and routing, both response layouts, PNG/JPEG rendering, and a synthetic screenshot through Vision. The live Vision case skips if the process cannot allocate IOSurface-backed Core Video buffers. The other image tests use fixed observations and real ImageIO and Core Graphics operations.
+Tests cover CLI options, file output, both MCP protocols, mock capture and permission errors, geometry, fusion, suppression, reading order, HTTP framing and routing, both response layouts, PNG/JPEG rendering, and a synthetic screenshot through Vision. The live Vision case skips if the process cannot allocate IOSurface-backed Core Video buffers. The other image tests use fixed observations and real ImageIO and Core Graphics operations.
 
 ## License
 

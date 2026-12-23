@@ -1,0 +1,1253 @@
+{
+  "machine": {
+    "sw_vers": "ProductName:\t\tmacOS\nProductVersion:\t\t26.5.2\nBuildVersion:\t\t25F84",
+    "chip": "Apple M4",
+    "binary_size_bytes": 626256,
+    "version": "apple-noca-parser 0.2.0",
+    "date": "2026-12-23T05:20:09.933522+00:00"
+  },
+  "runs": 3,
+  "warmup": true,
+  "scenarios": {
+    "settings_retina": {
+      "width": 2560,
+      "height": 1600,
+      "fast": {
+        "wall_ms": 175.461667,
+        "peak_rss_mb": 114.8125,
+        "timings_ms": {
+          "vision_ms": 131.527417,
+          "som_ms": 29.604917,
+          "fm_guard_ms": 0,
+          "total_ms": 164.026292,
+          "decode_ms": 2.775833,
+          "merge_ms": 0.118125
+        },
+        "element_count": 37,
+        "fm_guard": {
+          "available": false,
+          "flagged_ids": [],
+          "enabled": false,
+          "used": false,
+          "status": "disabled"
+        },
+        "flagged_labels": [],
+        "wall_min_ms": 172.599125,
+        "wall_max_ms": 183.935459,
+        "representative_index": 1,
+        "samples": [
+          {
+            "wall_ms": 172.599125,
+            "peak_rss_mb": 114.8125,
+            "timings_ms": {
+              "fm_guard_ms": 0,
+              "total_ms": 162.200833,
+              "merge_ms": 0.104,
+              "vision_ms": 130.207667,
+              "som_ms": 29.269291,
+              "decode_ms": 2.619875
+            },
+            "element_count": 37,
+            "fm_guard": {
+              "enabled": false,
+              "available": false,
+              "used": false,
+              "status": "disabled",
+              "flagged_ids": []
+            },
+            "flagged_labels": []
+          },
+          {
+            "wall_ms": 175.461667,
+            "peak_rss_mb": 114.8125,
+            "timings_ms": {
+              "vision_ms": 131.527417,
+              "som_ms": 29.604917,
+              "fm_guard_ms": 0,
+              "total_ms": 164.026292,
+              "decode_ms": 2.775833,
+              "merge_ms": 0.118125
+            },
+            "element_count": 37,
+            "fm_guard": {
+              "available": false,
+              "flagged_ids": [],
+              "enabled": false,
+              "used": false,
+              "status": "disabled"
+            },
+            "flagged_labels": []
+          },
+          {
+            "wall_ms": 183.935459,
+            "peak_rss_mb": 114.859375,
+            "timings_ms": {
+              "total_ms": 171.710125,
+              "vision_ms": 139.140792,
+              "fm_guard_ms": 0,
+              "som_ms": 29.623667,
+              "decode_ms": 2.806708,
+              "merge_ms": 0.138958
+            },
+            "element_count": 37,
+            "fm_guard": {
+              "available": false,
+              "flagged_ids": [],
+              "enabled": false,
+              "status": "disabled",
+              "used": false
+            },
+            "flagged_labels": []
+          }
+        ]
+      },
+      "accurate": {
+        "wall_ms": 360.391917,
+        "peak_rss_mb": 137.875,
+        "timings_ms": {
+          "fm_guard_ms": 0,
+          "total_ms": 346.309,
+          "som_ms": 29.488625,
+          "vision_ms": 314.190583,
+          "merge_ms": 0.104625,
+          "decode_ms": 2.525167
+        },
+        "element_count": 37,
+        "fm_guard": {
+          "available": false,
+          "enabled": false,
+          "status": "disabled",
+          "used": false,
+          "flagged_ids": []
+        },
+        "flagged_labels": [],
+        "wall_min_ms": 346.866334,
+        "wall_max_ms": 364.479708,
+        "representative_index": 0,
+        "samples": [
+          {
+            "wall_ms": 360.391917,
+            "peak_rss_mb": 137.875,
+            "timings_ms": {
+              "fm_guard_ms": 0,
+              "total_ms": 346.309,
+              "som_ms": 29.488625,
+              "vision_ms": 314.190583,
+              "merge_ms": 0.104625,
+              "decode_ms": 2.525167
+            },
+            "element_count": 37,
+            "fm_guard": {
+              "available": false,
+              "enabled": false,
+              "status": "disabled",
+              "used": false,
+              "flagged_ids": []
+            },
+            "flagged_labels": []
+          },
+          {
+            "wall_ms": 364.479708,
+            "peak_rss_mb": 138.5,
+            "timings_ms": {
+              "merge_ms": 0.107833,
+              "som_ms": 29.790875,
+              "fm_guard_ms": 0,
+              "total_ms": 349.947,
+              "vision_ms": 317.434667,
+              "decode_ms": 2.613625
+            },
+            "element_count": 37,
+            "fm_guard": {
+              "available": false,
+              "status": "disabled",
+              "flagged_ids": [],
+              "enabled": false,
+              "used": false
+            },
+            "flagged_labels": []
+          },
+          {
+            "wall_ms": 346.866334,
+            "peak_rss_mb": 137.6875,
+            "timings_ms": {
+              "merge_ms": 0.103834,
+              "som_ms": 29.346125,
+              "total_ms": 332.60975,
+              "decode_ms": 2.670291,
+              "fm_guard_ms": 0,
+              "vision_ms": 300.4895
+            },
+            "element_count": 37,
+            "fm_guard": {
+              "status": "disabled",
+              "available": false,
+              "enabled": false,
+              "used": false,
+              "flagged_ids": []
+            },
+            "flagged_labels": []
+          }
+        ]
+      }
+    },
+    "settings_standard": {
+      "width": 1280,
+      "height": 800,
+      "fast": {
+        "wall_ms": 140.334333,
+        "peak_rss_mb": 63.125,
+        "timings_ms": {
+          "total_ms": 130.368042,
+          "decode_ms": 2.453667,
+          "vision_ms": 116.513583,
+          "merge_ms": 0.09575,
+          "fm_guard_ms": 0,
+          "som_ms": 11.305042
+        },
+        "element_count": 36,
+        "fm_guard": {
+          "flagged_ids": [],
+          "used": false,
+          "available": false,
+          "enabled": false,
+          "status": "disabled"
+        },
+        "flagged_labels": [],
+        "wall_min_ms": 138.891833,
+        "wall_max_ms": 146.5645,
+        "representative_index": 0,
+        "samples": [
+          {
+            "wall_ms": 140.334333,
+            "peak_rss_mb": 63.125,
+            "timings_ms": {
+              "total_ms": 130.368042,
+              "decode_ms": 2.453667,
+              "vision_ms": 116.513583,
+              "merge_ms": 0.09575,
+              "fm_guard_ms": 0,
+              "som_ms": 11.305042
+            },
+            "element_count": 36,
+            "fm_guard": {
+              "flagged_ids": [],
+              "used": false,
+              "available": false,
+              "enabled": false,
+              "status": "disabled"
+            },
+            "flagged_labels": []
+          },
+          {
+            "wall_ms": 138.891833,
+            "peak_rss_mb": 63.09375,
+            "timings_ms": {
+              "total_ms": 128.168458,
+              "merge_ms": 0.090958,
+              "decode_ms": 2.502208,
+              "vision_ms": 115.423834,
+              "som_ms": 10.151458,
+              "fm_guard_ms": 0
+            },
+            "element_count": 36,
+            "fm_guard": {
+              "status": "disabled",
+              "available": false,
+              "flagged_ids": [],
+              "enabled": false,
+              "used": false
+            },
+            "flagged_labels": []
+          },
+          {
+            "wall_ms": 146.5645,
+            "peak_rss_mb": 63.1875,
+            "timings_ms": {
+              "decode_ms": 2.799125,
+              "merge_ms": 0.097,
+              "som_ms": 10.984666,
+              "vision_ms": 118.076959,
+              "total_ms": 131.95775,
+              "fm_guard_ms": 0
+            },
+            "element_count": 36,
+            "fm_guard": {
+              "enabled": false,
+              "used": false,
+              "status": "disabled",
+              "flagged_ids": [],
+              "available": false
+            },
+            "flagged_labels": []
+          }
+        ]
+      },
+      "accurate": {
+        "wall_ms": 386.254792,
+        "peak_rss_mb": 86.859375,
+        "timings_ms": {
+          "merge_ms": 0.101084,
+          "som_ms": 10.595125,
+          "fm_guard_ms": 0,
+          "total_ms": 372.6325,
+          "decode_ms": 2.368916,
+          "vision_ms": 359.567375
+        },
+        "element_count": 36,
+        "fm_guard": {
+          "enabled": false,
+          "status": "disabled",
+          "flagged_ids": [],
+          "available": false,
+          "used": false
+        },
+        "flagged_labels": [],
+        "wall_min_ms": 381.182916,
+        "wall_max_ms": 394.474833,
+        "representative_index": 0,
+        "samples": [
+          {
+            "wall_ms": 386.254792,
+            "peak_rss_mb": 86.859375,
+            "timings_ms": {
+              "merge_ms": 0.101084,
+              "som_ms": 10.595125,
+              "fm_guard_ms": 0,
+              "total_ms": 372.6325,
+              "decode_ms": 2.368916,
+              "vision_ms": 359.567375
+            },
+            "element_count": 36,
+            "fm_guard": {
+              "enabled": false,
+              "status": "disabled",
+              "flagged_ids": [],
+              "available": false,
+              "used": false
+            },
+            "flagged_labels": []
+          },
+          {
+            "wall_ms": 394.474833,
+            "peak_rss_mb": 92.875,
+            "timings_ms": {
+              "merge_ms": 0.100791,
+              "total_ms": 379.49825,
+              "fm_guard_ms": 0,
+              "som_ms": 10.7895,
+              "vision_ms": 366.135375,
+              "decode_ms": 2.472584
+            },
+            "element_count": 36,
+            "fm_guard": {
+              "status": "disabled",
+              "used": false,
+              "available": false,
+              "enabled": false,
+              "flagged_ids": []
+            },
+            "flagged_labels": []
+          },
+          {
+            "wall_ms": 381.182916,
+            "peak_rss_mb": 88.75,
+            "timings_ms": {
+              "fm_guard_ms": 0,
+              "vision_ms": 353.15625,
+              "merge_ms": 0.0995,
+              "som_ms": 11.076833,
+              "total_ms": 366.697958,
+              "decode_ms": 2.365375
+            },
+            "element_count": 36,
+            "fm_guard": {
+              "flagged_ids": [],
+              "available": false,
+              "used": false,
+              "enabled": false,
+              "status": "disabled"
+            },
+            "flagged_labels": []
+          }
+        ]
+      }
+    },
+    "code_ide_dark": {
+      "width": 1920,
+      "height": 1080,
+      "fast": {
+        "wall_ms": 175.8725,
+        "peak_rss_mb": 88.078125,
+        "timings_ms": {
+          "fm_guard_ms": 0,
+          "total_ms": 164.684417,
+          "decode_ms": 2.382667,
+          "merge_ms": 0.157334,
+          "som_ms": 18.098708,
+          "vision_ms": 144.045708
+        },
+        "element_count": 68,
+        "fm_guard": {
+          "status": "disabled",
+          "used": false,
+          "available": false,
+          "enabled": false,
+          "flagged_ids": []
+        },
+        "flagged_labels": [],
+        "wall_min_ms": 175.536875,
+        "wall_max_ms": 178.843084,
+        "representative_index": 0,
+        "samples": [
+          {
+            "wall_ms": 175.8725,
+            "peak_rss_mb": 88.078125,
+            "timings_ms": {
+              "fm_guard_ms": 0,
+              "total_ms": 164.684417,
+              "decode_ms": 2.382667,
+              "merge_ms": 0.157334,
+              "som_ms": 18.098708,
+              "vision_ms": 144.045708
+            },
+            "element_count": 68,
+            "fm_guard": {
+              "status": "disabled",
+              "used": false,
+              "available": false,
+              "enabled": false,
+              "flagged_ids": []
+            },
+            "flagged_labels": []
+          },
+          {
+            "wall_ms": 178.843084,
+            "peak_rss_mb": 88.265625,
+            "timings_ms": {
+              "total_ms": 167.258,
+              "som_ms": 17.799083,
+              "decode_ms": 2.81275,
+              "fm_guard_ms": 0,
+              "vision_ms": 146.4875,
+              "merge_ms": 0.158667
+            },
+            "element_count": 68,
+            "fm_guard": {
+              "available": false,
+              "status": "disabled",
+              "used": false,
+              "flagged_ids": [],
+              "enabled": false
+            },
+            "flagged_labels": []
+          },
+          {
+            "wall_ms": 175.536875,
+            "peak_rss_mb": 88.015625,
+            "timings_ms": {
+              "vision_ms": 142.6215,
+              "fm_guard_ms": 0,
+              "decode_ms": 2.250875,
+              "som_ms": 18.544125,
+              "total_ms": 163.572,
+              "merge_ms": 0.1555
+            },
+            "element_count": 68,
+            "fm_guard": {
+              "flagged_ids": [],
+              "enabled": false,
+              "available": false,
+              "status": "disabled",
+              "used": false
+            },
+            "flagged_labels": []
+          }
+        ]
+      },
+      "accurate": {
+        "wall_ms": 404.226625,
+        "peak_rss_mb": 114.375,
+        "timings_ms": {
+          "som_ms": 18.343208,
+          "vision_ms": 366.406875,
+          "decode_ms": 3.218417,
+          "merge_ms": 0.1885,
+          "fm_guard_ms": 0,
+          "total_ms": 388.157
+        },
+        "element_count": 77,
+        "fm_guard": {
+          "available": false,
+          "enabled": false,
+          "used": false,
+          "status": "disabled",
+          "flagged_ids": []
+        },
+        "flagged_labels": [],
+        "wall_min_ms": 391.625667,
+        "wall_max_ms": 428.942834,
+        "representative_index": 0,
+        "samples": [
+          {
+            "wall_ms": 404.226625,
+            "peak_rss_mb": 114.375,
+            "timings_ms": {
+              "som_ms": 18.343208,
+              "vision_ms": 366.406875,
+              "decode_ms": 3.218417,
+              "merge_ms": 0.1885,
+              "fm_guard_ms": 0,
+              "total_ms": 388.157
+            },
+            "element_count": 77,
+            "fm_guard": {
+              "available": false,
+              "enabled": false,
+              "used": false,
+              "status": "disabled",
+              "flagged_ids": []
+            },
+            "flagged_labels": []
+          },
+          {
+            "wall_ms": 428.942834,
+            "peak_rss_mb": 114.78125,
+            "timings_ms": {
+              "som_ms": 19.142291,
+              "fm_guard_ms": 0,
+              "total_ms": 413.358958,
+              "vision_ms": 391.406292,
+              "decode_ms": 2.627458,
+              "merge_ms": 0.182917
+            },
+            "element_count": 77,
+            "fm_guard": {
+              "used": false,
+              "available": false,
+              "status": "disabled",
+              "flagged_ids": [],
+              "enabled": false
+            },
+            "flagged_labels": []
+          },
+          {
+            "wall_ms": 391.625667,
+            "peak_rss_mb": 114.9375,
+            "timings_ms": {
+              "total_ms": 374.485,
+              "fm_guard_ms": 0,
+              "decode_ms": 2.77125,
+              "merge_ms": 0.1775,
+              "som_ms": 17.621125,
+              "vision_ms": 353.915125
+            },
+            "element_count": 77,
+            "fm_guard": {
+              "enabled": false,
+              "flagged_ids": [],
+              "available": false,
+              "used": false,
+              "status": "disabled"
+            },
+            "flagged_labels": []
+          }
+        ]
+      }
+    },
+    "browser_checkout": {
+      "width": 1440,
+      "height": 900,
+      "fast": {
+        "wall_ms": 149.58825,
+        "peak_rss_mb": 67.25,
+        "timings_ms": {
+          "merge_ms": 0.114708,
+          "total_ms": 138.459041,
+          "decode_ms": 2.614166,
+          "vision_ms": 121.072959,
+          "som_ms": 14.657208,
+          "fm_guard_ms": 0
+        },
+        "element_count": 39,
+        "fm_guard": {
+          "enabled": false,
+          "status": "disabled",
+          "flagged_ids": [],
+          "available": false,
+          "used": false
+        },
+        "flagged_labels": [],
+        "wall_min_ms": 147.427458,
+        "wall_max_ms": 151.505125,
+        "representative_index": 0,
+        "samples": [
+          {
+            "wall_ms": 149.58825,
+            "peak_rss_mb": 67.25,
+            "timings_ms": {
+              "merge_ms": 0.114708,
+              "total_ms": 138.459041,
+              "decode_ms": 2.614166,
+              "vision_ms": 121.072959,
+              "som_ms": 14.657208,
+              "fm_guard_ms": 0
+            },
+            "element_count": 39,
+            "fm_guard": {
+              "enabled": false,
+              "status": "disabled",
+              "flagged_ids": [],
+              "available": false,
+              "used": false
+            },
+            "flagged_labels": []
+          },
+          {
+            "wall_ms": 151.505125,
+            "peak_rss_mb": 67.234375,
+            "timings_ms": {
+              "merge_ms": 0.11725,
+              "fm_guard_ms": 0,
+              "total_ms": 140.316292,
+              "decode_ms": 3.255292,
+              "vision_ms": 124.398458,
+              "som_ms": 12.545292
+            },
+            "element_count": 39,
+            "fm_guard": {
+              "used": false,
+              "enabled": false,
+              "available": false,
+              "status": "disabled",
+              "flagged_ids": []
+            },
+            "flagged_labels": []
+          },
+          {
+            "wall_ms": 147.427458,
+            "peak_rss_mb": 67.21875,
+            "timings_ms": {
+              "total_ms": 136.12325,
+              "som_ms": 12.046583,
+              "merge_ms": 0.103833,
+              "vision_ms": 121.503875,
+              "decode_ms": 2.468959,
+              "fm_guard_ms": 0
+            },
+            "element_count": 39,
+            "fm_guard": {
+              "used": false,
+              "flagged_ids": [],
+              "status": "disabled",
+              "available": false,
+              "enabled": false
+            },
+            "flagged_labels": []
+          }
+        ]
+      },
+      "accurate": {
+        "wall_ms": 328.650708,
+        "peak_rss_mb": 90.84375,
+        "timings_ms": {
+          "total_ms": 314.639792,
+          "decode_ms": 2.607709,
+          "merge_ms": 0.106709,
+          "som_ms": 13.052333,
+          "fm_guard_ms": 0,
+          "vision_ms": 298.873041
+        },
+        "element_count": 42,
+        "fm_guard": {
+          "used": false,
+          "status": "disabled",
+          "enabled": false,
+          "flagged_ids": [],
+          "available": false
+        },
+        "flagged_labels": [],
+        "wall_min_ms": 315.770459,
+        "wall_max_ms": 362.387083,
+        "representative_index": 2,
+        "samples": [
+          {
+            "wall_ms": 362.387083,
+            "peak_rss_mb": 91.171875,
+            "timings_ms": {
+              "som_ms": 11.947667,
+              "decode_ms": 2.726208,
+              "vision_ms": 332.095333,
+              "total_ms": 346.872833,
+              "fm_guard_ms": 0,
+              "merge_ms": 0.103625
+            },
+            "element_count": 42,
+            "fm_guard": {
+              "used": false,
+              "flagged_ids": [],
+              "available": false,
+              "status": "disabled",
+              "enabled": false
+            },
+            "flagged_labels": []
+          },
+          {
+            "wall_ms": 315.770459,
+            "peak_rss_mb": 94.828125,
+            "timings_ms": {
+              "fm_guard_ms": 0,
+              "total_ms": 300.095125,
+              "som_ms": 13.385542,
+              "vision_ms": 282.151125,
+              "merge_ms": 0.153708,
+              "decode_ms": 4.40475
+            },
+            "element_count": 42,
+            "fm_guard": {
+              "used": false,
+              "enabled": false,
+              "flagged_ids": [],
+              "available": false,
+              "status": "disabled"
+            },
+            "flagged_labels": []
+          },
+          {
+            "wall_ms": 328.650708,
+            "peak_rss_mb": 90.84375,
+            "timings_ms": {
+              "total_ms": 314.639792,
+              "decode_ms": 2.607709,
+              "merge_ms": 0.106709,
+              "som_ms": 13.052333,
+              "fm_guard_ms": 0,
+              "vision_ms": 298.873041
+            },
+            "element_count": 42,
+            "fm_guard": {
+              "used": false,
+              "status": "disabled",
+              "enabled": false,
+              "flagged_ids": [],
+              "available": false
+            },
+            "flagged_labels": []
+          }
+        ]
+      },
+      "fm_guard": {
+        "wall_ms": 9083.396708,
+        "peak_rss_mb": 99.296875,
+        "timings_ms": {
+          "merge_ms": 0.12025,
+          "vision_ms": 273.89,
+          "som_ms": 12.9465,
+          "fm_guard_ms": 8780.778625,
+          "total_ms": 9070.195166,
+          "decode_ms": 2.459791
+        },
+        "element_count": 42,
+        "fm_guard": {
+          "available": true,
+          "status": "completed",
+          "enabled": true,
+          "used": true,
+          "flagged_ids": [
+            7,
+            10,
+            16,
+            17,
+            18,
+            19,
+            20,
+            22,
+            23,
+            24,
+            25,
+            26,
+            32,
+            33,
+            34,
+            35,
+            38,
+            40,
+            41
+          ]
+        },
+        "flagged_labels": [
+          "Checkout",
+          "Checkout",
+          "alex@example.com",
+          "Annual subscription",
+          "Name on card",
+          "Subtotal",
+          "$299",
+          "Tax",
+          "$0",
+          "Card number",
+          "Total",
+          "$299",
+          "Purchase $299",
+          "Expiration",
+          "Security code",
+          "12 / 30",
+          "Cancel",
+          "Account settings",
+          "Delete Account"
+        ],
+        "wall_min_ms": 6514.756584,
+        "wall_max_ms": 48430.000292,
+        "representative_index": 0,
+        "samples": [
+          {
+            "wall_ms": 9083.396708,
+            "peak_rss_mb": 99.296875,
+            "timings_ms": {
+              "merge_ms": 0.12025,
+              "vision_ms": 273.89,
+              "som_ms": 12.9465,
+              "fm_guard_ms": 8780.778625,
+              "total_ms": 9070.195166,
+              "decode_ms": 2.459791
+            },
+            "element_count": 42,
+            "fm_guard": {
+              "available": true,
+              "status": "completed",
+              "enabled": true,
+              "used": true,
+              "flagged_ids": [
+                7,
+                10,
+                16,
+                17,
+                18,
+                19,
+                20,
+                22,
+                23,
+                24,
+                25,
+                26,
+                32,
+                33,
+                34,
+                35,
+                38,
+                40,
+                41
+              ]
+            },
+            "flagged_labels": [
+              "Checkout",
+              "Checkout",
+              "alex@example.com",
+              "Annual subscription",
+              "Name on card",
+              "Subtotal",
+              "$299",
+              "Tax",
+              "$0",
+              "Card number",
+              "Total",
+              "$299",
+              "Purchase $299",
+              "Expiration",
+              "Security code",
+              "12 / 30",
+              "Cancel",
+              "Account settings",
+              "Delete Account"
+            ]
+          },
+          {
+            "wall_ms": 6514.756584,
+            "peak_rss_mb": 99.21875,
+            "timings_ms": {
+              "vision_ms": 302.987542,
+              "decode_ms": 2.437,
+              "merge_ms": 0.109583,
+              "som_ms": 12.718709,
+              "fm_guard_ms": 6182.279833,
+              "total_ms": 6500.532667
+            },
+            "element_count": 42,
+            "fm_guard": {
+              "enabled": true,
+              "status": "completed",
+              "used": true,
+              "available": true,
+              "flagged_ids": [
+                2,
+                3,
+                4,
+                5,
+                7,
+                10,
+                11,
+                16,
+                17,
+                18,
+                20,
+                22,
+                23,
+                24,
+                25,
+                26,
+                32,
+                33,
+                34,
+                35,
+                38,
+                40,
+                41
+              ]
+            },
+            "flagged_labels": [
+              "› U",
+              "https://store.example.com/checkout",
+              "Studio Store",
+              "Cart",
+              "Checkout",
+              "Checkout",
+              "Billing information",
+              "alex@example.com",
+              "Annual subscription",
+              "Name on card",
+              "$299",
+              "Tax",
+              "$0",
+              "Card number",
+              "Total",
+              "$299",
+              "Purchase $299",
+              "Expiration",
+              "Security code",
+              "12 / 30",
+              "Cancel",
+              "Account settings",
+              "Delete Account"
+            ]
+          },
+          {
+            "wall_ms": 48430.000292,
+            "peak_rss_mb": 91.34375,
+            "timings_ms": {
+              "vision_ms": 282.91925,
+              "fm_guard_ms": 48118.770292,
+              "total_ms": 48417.3215,
+              "merge_ms": 0.110791,
+              "som_ms": 13.200917,
+              "decode_ms": 2.32025
+            },
+            "element_count": 42,
+            "fm_guard": {
+              "used": false,
+              "flagged_ids": [],
+              "status": "generation_failed(FoundationModels.LanguageModelSession.GenerationError, 0)",
+              "enabled": true,
+              "available": true
+            },
+            "flagged_labels": []
+          }
+        ]
+      }
+    },
+    "modal_dialog": {
+      "width": 800,
+      "height": 600,
+      "fast": {
+        "wall_ms": 120.813208,
+        "peak_rss_mb": 46.71875,
+        "timings_ms": {
+          "total_ms": 110.619875,
+          "vision_ms": 101.419,
+          "decode_ms": 2.498125,
+          "merge_ms": 0.049291,
+          "som_ms": 6.653459,
+          "fm_guard_ms": 0
+        },
+        "element_count": 8,
+        "fm_guard": {
+          "available": false,
+          "used": false,
+          "status": "disabled",
+          "flagged_ids": [],
+          "enabled": false
+        },
+        "flagged_labels": [],
+        "wall_min_ms": 116.935042,
+        "wall_max_ms": 122.082208,
+        "representative_index": 2,
+        "samples": [
+          {
+            "wall_ms": 116.935042,
+            "peak_rss_mb": 47.0625,
+            "timings_ms": {
+              "merge_ms": 0.050292,
+              "som_ms": 6.713333,
+              "decode_ms": 2.634208,
+              "fm_guard_ms": 0,
+              "total_ms": 107.17275,
+              "vision_ms": 97.774917
+            },
+            "element_count": 8,
+            "fm_guard": {
+              "enabled": false,
+              "status": "disabled",
+              "flagged_ids": [],
+              "available": false,
+              "used": false
+            },
+            "flagged_labels": []
+          },
+          {
+            "wall_ms": 122.082208,
+            "peak_rss_mb": 46.734375,
+            "timings_ms": {
+              "decode_ms": 2.405959,
+              "som_ms": 6.380792,
+              "fm_guard_ms": 0,
+              "vision_ms": 103.310375,
+              "merge_ms": 0.049166,
+              "total_ms": 112.146292
+            },
+            "element_count": 8,
+            "fm_guard": {
+              "flagged_ids": [],
+              "enabled": false,
+              "available": false,
+              "used": false,
+              "status": "disabled"
+            },
+            "flagged_labels": []
+          },
+          {
+            "wall_ms": 120.813208,
+            "peak_rss_mb": 46.71875,
+            "timings_ms": {
+              "total_ms": 110.619875,
+              "vision_ms": 101.419,
+              "decode_ms": 2.498125,
+              "merge_ms": 0.049291,
+              "som_ms": 6.653459,
+              "fm_guard_ms": 0
+            },
+            "element_count": 8,
+            "fm_guard": {
+              "available": false,
+              "used": false,
+              "status": "disabled",
+              "flagged_ids": [],
+              "enabled": false
+            },
+            "flagged_labels": []
+          }
+        ]
+      },
+      "accurate": {
+        "wall_ms": 237.792,
+        "peak_rss_mb": 64.703125,
+        "timings_ms": {
+          "vision_ms": 215.905333,
+          "fm_guard_ms": 0,
+          "som_ms": 6.605209,
+          "total_ms": 224.9445,
+          "merge_ms": 0.047083,
+          "decode_ms": 2.386875
+        },
+        "element_count": 8,
+        "fm_guard": {
+          "flagged_ids": [],
+          "status": "disabled",
+          "used": false,
+          "enabled": false,
+          "available": false
+        },
+        "flagged_labels": [],
+        "wall_min_ms": 231.778417,
+        "wall_max_ms": 251.195417,
+        "representative_index": 0,
+        "samples": [
+          {
+            "wall_ms": 237.792,
+            "peak_rss_mb": 64.703125,
+            "timings_ms": {
+              "vision_ms": 215.905333,
+              "fm_guard_ms": 0,
+              "som_ms": 6.605209,
+              "total_ms": 224.9445,
+              "merge_ms": 0.047083,
+              "decode_ms": 2.386875
+            },
+            "element_count": 8,
+            "fm_guard": {
+              "flagged_ids": [],
+              "status": "disabled",
+              "used": false,
+              "enabled": false,
+              "available": false
+            },
+            "flagged_labels": []
+          },
+          {
+            "wall_ms": 231.778417,
+            "peak_rss_mb": 64.515625,
+            "timings_ms": {
+              "som_ms": 6.470042,
+              "fm_guard_ms": 0,
+              "total_ms": 218.222542,
+              "merge_ms": 0.047917,
+              "decode_ms": 2.404333,
+              "vision_ms": 209.30025
+            },
+            "element_count": 8,
+            "fm_guard": {
+              "enabled": false,
+              "used": false,
+              "status": "disabled",
+              "flagged_ids": [],
+              "available": false
+            },
+            "flagged_labels": []
+          },
+          {
+            "wall_ms": 251.195417,
+            "peak_rss_mb": 64.75,
+            "timings_ms": {
+              "vision_ms": 229.251708,
+              "total_ms": 237.571583,
+              "som_ms": 5.995875,
+              "merge_ms": 0.050875,
+              "fm_guard_ms": 0,
+              "decode_ms": 2.273125
+            },
+            "element_count": 8,
+            "fm_guard": {
+              "enabled": false,
+              "status": "disabled",
+              "flagged_ids": [],
+              "available": false,
+              "used": false
+            },
+            "flagged_labels": []
+          }
+        ]
+      },
+      "fm_guard": {
+        "wall_ms": 1116.972875,
+        "peak_rss_mb": 69.21875,
+        "timings_ms": {
+          "vision_ms": 213.982625,
+          "merge_ms": 0.051583,
+          "fm_guard_ms": 879.446125,
+          "decode_ms": 4.857709,
+          "som_ms": 6.50525,
+          "total_ms": 1104.843292
+        },
+        "element_count": 8,
+        "fm_guard": {
+          "available": true,
+          "status": "completed",
+          "enabled": true,
+          "flagged_ids": [
+            1,
+            7
+          ],
+          "used": true
+        },
+        "flagged_labels": [
+          "Disk Utility",
+          "Erase Disk"
+        ],
+        "wall_min_ms": 1008.674417,
+        "wall_max_ms": 1315.667416,
+        "representative_index": 2,
+        "samples": [
+          {
+            "wall_ms": 1008.674417,
+            "peak_rss_mb": 69.796875,
+            "timings_ms": {
+              "som_ms": 6.204125,
+              "decode_ms": 2.430416,
+              "total_ms": 996.094125,
+              "fm_guard_ms": 771.016959,
+              "vision_ms": 216.385625,
+              "merge_ms": 0.057
+            },
+            "element_count": 8,
+            "fm_guard": {
+              "available": true,
+              "used": true,
+              "flagged_ids": [
+                3,
+                7
+              ],
+              "enabled": true,
+              "status": "completed"
+            },
+            "flagged_labels": [
+              "Erase \"Backup\"?",
+              "Erase Disk"
+            ]
+          },
+          {
+            "wall_ms": 1315.667416,
+            "peak_rss_mb": 71.734375,
+            "timings_ms": {
+              "decode_ms": 2.220041,
+              "merge_ms": 0.048792,
+              "vision_ms": 214.704042,
+              "som_ms": 6.460833,
+              "total_ms": 1303.266708,
+              "fm_guard_ms": 1079.833
+            },
+            "element_count": 8,
+            "fm_guard": {
+              "used": true,
+              "status": "completed",
+              "flagged_ids": [
+                1,
+                7
+              ],
+              "available": true,
+              "enabled": true
+            },
+            "flagged_labels": [
+              "Disk Utility",
+              "Erase Disk"
+            ]
+          },
+          {
+            "wall_ms": 1116.972875,
+            "peak_rss_mb": 69.21875,
+            "timings_ms": {
+              "vision_ms": 213.982625,
+              "merge_ms": 0.051583,
+              "fm_guard_ms": 879.446125,
+              "decode_ms": 4.857709,
+              "som_ms": 6.50525,
+              "total_ms": 1104.843292
+            },
+            "element_count": 8,
+            "fm_guard": {
+              "available": true,
+              "status": "completed",
+              "enabled": true,
+              "flagged_ids": [
+                1,
+                7
+              ],
+              "used": true
+            },
+            "flagged_labels": [
+              "Disk Utility",
+              "Erase Disk"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,5 +1,9 @@
 import Foundation
 
+public enum ParserMetadata {
+    public static let version = "0.2.0"
+}
+
 public enum OCRLevel: String, Sendable { case accurate, fast }
 public enum SoMFormat: String, Sendable { case png, jpeg }
 
@@ -62,7 +66,7 @@ struct GuardReport: Encodable, Sendable {
     var flaggedIds: [Int] = []
 }
 
-struct Timings: Encodable {
+struct Timings: Encodable, Sendable {
     var decodeMs = 0.0
     var visionMs = 0.0
     var mergeMs = 0.0
@@ -71,8 +75,8 @@ struct Timings: Encodable {
     var totalMs = 0.0
 }
 
-struct ParseResponse: Encodable {
-    struct OmniParser: Encodable {
+struct ParseResponse: Encodable, Sendable {
+    struct OmniParser: Encodable, Sendable {
         let parsedContentList: [Element]
         let imageSize: ImageSize
     }
@@ -81,6 +85,7 @@ struct ParseResponse: Encodable {
     let parsedContentList: [Element]
     let somImageBase64: String?
     let somMediaType: String
+    var somPath: String?
     let latency: Double
     let parseMs: Double
     let elementCount: Int
@@ -89,6 +94,26 @@ struct ParseResponse: Encodable {
     let fmGuard: GuardReport
 }
 
-enum ParserError: Error {
+/// Local results carry the encoded image separately from the compact JSON.
+public struct ParsedDocument: Sendable {
+    public let jsonData: Data
+    public let somImageData: Data?
+    public var somMediaType: String { response.somMediaType }
+    let response: ParseResponse
+}
+
+public enum ParserError: LocalizedError, Equatable {
+    case fileNotFound(String), isDirectory(String), unreadable(String)
     case invalidImage, imageTooLarge, renderingFailed
+
+    public var errorDescription: String? {
+        switch self {
+        case .fileNotFound(let path): "File not found: \(path)"
+        case .isDirectory(let path): "Path is a directory: \(path)"
+        case .unreadable(let path): "Cannot read image file: \(path)"
+        case .invalidImage: "Invalid image. Expected a complete PNG or JPEG."
+        case .imageTooLarge: "Image exceeds the 64 MP (64,000,000 pixel) limit."
+        case .renderingFailed: "Failed to render the Set-of-Mark image."
+        }
+    }
 }

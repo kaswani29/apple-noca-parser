@@ -95,3 +95,106 @@ func badRequests(head: String, expected: Int) throws {
     }, write: { response = $0 })
     #expect(response.starts(with: "HTTP/1.1 400".utf8))
 }
+
+private func exchangeWire(_ input: String, framer: HTTPFramer = HTTPFramer(),
+                          limiter: ParseLimiter = ParseLimiter()) async throws -> String {
+    var wire = Data()
+    try await HTTPServer.exchange(parser: VisionParser(), framer: framer, limiter: limiter, read: {
+        (Data(input.utf8), true)
+    }, write: { wire.append($0) })
+    return String(decoding: wire, as: UTF8.self)
+}
+
+@Test(arguments: [
+    "Origin: https://example.org", "Origin: null", "Origin: http://localhost.example.org:8095",
+    "Origin: https://localhost@external.example", "Origin: http://[::1].example.org",
+    "Sec-Fetch-Site: cross-site", "SeC-FeTcH-SiTe: CROSS-SITE",
+])
+func browserChecks(header: String) async throws {
+    let request = "POST /parse HTTP/1.1\r\nExpect: 100-continue\r\n\(header)\r\nContent-Length: 15\r\n\r\n"
+    let wire = try await exchangeWire(request)
+    #expect(wire.hasPrefix("HTTP/1.1 403 Forbidden\r\n"))
+    #expect(!wire.contains("100 Continue"))
+}
+
+@Test(arguments: [
+    "evil.example:8095", "localhost.attacker.test", "localhost@evil.test", "127.0.0.1:80:80",
+    "[::1]:bogus", "127.0.0.1./", "::1", "", "localhost:65536", "localhost:+1",
+])
+func rebindingProtection(host: String) async throws {
+    let input = "GET /health HTTP/1.1\r\nHost: \(host)\r\n\r\n"
+    let wire = try await exchangeWire(input, framer: HTTPFramer(allowedLoopbackOnly: true))
+    #expect(wire.hasPrefix("HTTP/1.1 403 Forbidden\r\n"))
+}
+
+@Test(arguments: [
+    "Host : localhost", "Bad(Name): value", "Bad/Name: value", "X: abc\0def", "X: \u{7f}",
+    "X: \u{1f}", "Host: localhost\r\nhOSt: 127.0.0.1", "X: foo\nOrigin: null",
+])
+func malformedHeaders(header: String) async throws {
+    let wire = try await exchangeWire("GET /health HTTP/1.1\r\n\(header)\r\n\r\n")
+    #expect(wire.hasPrefix("HTTP/1.1 400 Bad Request\r\n"))
+}
+
+@Test func loopbackAndOpenHealth() async throws {
+    let framer = HTTPFramer(allowedLoopbackOnly: true, expectedBearerToken: "secret", boundHost: "127.0.0.2")
+    for host in ["LoCaLhOsT", "localhost:8095", "127.0.0.1", "[::1]", "[::1]:8095", "127.0.0.2:80"] {
+        let input = "GET /health HTTP/1.1\r\nHost:\t\(host)\r\nOrigin: http://\(host)\r\nX-Test: a\tb\r\n\r\n"
+        #expect(try await exchangeWire(input, framer: framer).hasPrefix("HTTP/1.1 200 OK"))
+    }
+    #expect(try await exchangeWire("GET /health HTTP/1.0\r\n\r\n", framer: framer).hasPrefix("HTTP/1.1 200 OK"))
+    #expect(try await exchangeWire("GET /health HTTP/1.1\r\nHost: server.local\r\n\r\n").hasPrefix("HTTP/1.1 200 OK"))
+}
+
+@Test(arguments: ["/parse", "/v1/completions"])
+func optionalBearerAuth(route: String) async throws {
+    let image = try SoMRenderer.render(screenshot(), elements: [], format: .png)
+    let payload = #"{"image":"\#(image.base64EncodedString())","include_som":false}"#
+    let head = "POST \(route)?model=noca HTTP/1.1\r\nContent-Length: \(payload.utf8.count)\r\n"
+    let secured = HTTPFramer(allowedLoopbackOnly: true, expectedBearerToken: "secret")
+    for auth in ["", "Authorization: Bearer secreT\r\n", "Authorization: Bearer secret2\r\n", "Authorization: Basic secret\r\n"] {
+        let wire = try await exchangeWire(head + auth + "Expect: 100-continue\r\n\r\n", framer: secured)
+        #expect(wire.hasPrefix("HTTP/1.1 401 Unauthorized\r\n"))
+        #expect(wire.contains("WWW-Authenticate: Bearer\r\n"))
+    }
+    for (framer, auth) in [(secured, "Authorization: Bearer secret\r\n"),
+                           (HTTPFramer(allowedLoopbackOnly: true), ""), (HTTPFramer(expectedBearerToken: ""), "")] {
+        var parser = framer
+        let request = try #require(try parser.receive(Data((head + auth + "\r\n" + payload).utf8)))
+        #expect(request.route == .parse)
+        let response = await HTTPResponse.handle(request) { body in
+            try await VisionParser().parse(body: body, detect: fixtureDetector)
+        }
+        #expect(response.status == 200)
+    }
+}
+
+@Test func boundedParseQueueAndCancellation() async throws {
+    let limiter = ParseLimiter()
+    try #require(await limiter.acquire())
+    try #require(await limiter.acquire())
+    let waiting = (0..<4).map { _ in
+        Task {
+            guard await limiter.acquire() else { return false }
+            await limiter.release()
+            return true
+        }
+    }
+    defer { for task in waiting { task.cancel() } }
+    let deadline = ContinuousClock.now + .seconds(3)
+    while await limiter.queued < 4 && ContinuousClock.now < deadline { await Task.yield() }
+    try #require(await limiter.queued == 4)
+    let busy = try await exchangeWire("POST /parse HTTP/1.1\r\nContent-Length: 2\r\n\r\n{}", limiter: limiter)
+    #expect(busy.hasPrefix("HTTP/1.1 503 Service Unavailable\r\n"))
+    #expect(busy.contains("Retry-After: 1\r\n"))
+    let health = try await exchangeWire("GET /health HTTP/1.1\r\n\r\n", limiter: limiter)
+    #expect(health.hasPrefix("HTTP/1.1 200 OK"))
+    waiting[0].cancel()
+    #expect(await waiting[0].value == false)
+    #expect(await limiter.queued == 3)
+    // Returning one permit should let all three remaining waiters run in turn.
+    await limiter.release()
+    for task in waiting.dropFirst() { #expect(await task.value) }
+    #expect(await limiter.queued == 0)
+    await limiter.release()
+}

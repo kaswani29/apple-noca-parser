@@ -134,3 +134,73 @@ func responseContract(includeSoM: Bool) async throws {
     #expect(top[0] > top[2])
     #expect(bottom[2] > bottom[0])
 }
+
+@Test(arguments: [(8, 8), (1, 16), (18, 1)])
+func tinyBadges(width: Int, height: Int) throws {
+    let image = try #require(screenshot().cropping(to: CGRect(x: 0, y: 0, width: width, height: height)))
+    let element = Element(type: .button, bbox: Box(0, 0, 1, 1), interactivity: true,
+                          content: "OK", source: .fused, confidence: 1)
+    let marked = try SoMRenderer.render(image, elements: [element], format: .png)
+    let decoded = try VisionParser.decode(data: marked)
+    #expect(decoded.width == width && decoded.height == height)
+}
+
+@Test(arguments: [SoMFormat.png, .jpeg])
+func requireImageTerminator(format: SoMFormat) throws {
+    let data = try SoMRenderer.render(screenshot(), elements: [], format: format)
+    _ = try VisionParser.decode(data: data)
+    for count in [1, format == .png ? 12 : 2] {
+        #expect(throws: ParserError.invalidImage) { try VisionParser.decode(data: data.dropLast(count)) }
+    }
+    var changed = data
+    changed[changed.endIndex - 1] ^= 1
+    #expect(throws: ParserError.invalidImage) { try VisionParser.decode(data: changed) }
+}
+
+@Test(arguments: [
+    (1, [0, 1, 2, 3]), (2, [1, 0, 3, 2]), (3, [3, 2, 1, 0]), (4, [2, 3, 0, 1]),
+    (5, [0, 2, 1, 3]), (6, [2, 0, 3, 1]), (7, [3, 1, 2, 0]), (8, [1, 3, 0, 2]),
+])
+func uprightJPEG(orientation: Int, quadrants: [Int]) throws {
+    let space = try #require(CGColorSpace(name: CGColorSpace.sRGB))
+    let context = try #require(CGContext(data: nil, width: 180, height: 120, bitsPerComponent: 8,
+        bytesPerRow: 0, space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))
+    // Four distinct shades distinguish a clockwise turn from a reflection or a dimension swap.
+    let shades = [30, 95, 160, 225]
+    for (i, shade) in shades.enumerated() {
+        let gray = CGFloat(shade) / 255
+        context.setFillColor(CGColor(srgbRed: gray, green: gray, blue: gray, alpha: 1))
+        context.fill(CGRect(x: (i % 2) * 90, y: (1 - i / 2) * 60, width: 90, height: 60))
+    }
+    let data = NSMutableData()
+    let destination = try #require(CGImageDestinationCreateWithData(data, UTType.jpeg.identifier as CFString, 1, nil))
+    let properties = [kCGImagePropertyOrientation: orientation] as CFDictionary
+    CGImageDestinationAddImage(destination, try #require(context.makeImage()), properties)
+    try #require(CGImageDestinationFinalize(destination))
+
+    let image = try VisionParser.decode(data: data as Data)
+    #expect(image.width == (orientation >= 5 ? 120 : 180))
+    #expect(image.height == (orientation >= 5 ? 180 : 120))
+    let pixel = try #require(CGContext(data: nil, width: 1, height: 1, bitsPerComponent: 8,
+        bytesPerRow: 4, space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+    for (index, quadrant) in quadrants.enumerated() {
+        let x = (2 * (index % 2) + 1) * image.width / 4
+        let y = (2 * (index / 2) + 1) * image.height / 4
+        let crop = try #require(image.cropping(to: CGRect(x: x, y: y, width: 1, height: 1)))
+        pixel.draw(crop, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        let actual = try #require(pixel.data?.load(as: UInt8.self))
+        #expect(abs(Int(actual) - shades[quadrant]) < 10)
+    }
+}
+
+@Test func cancellationAfterDetection() async throws {
+    let image = try SoMRenderer.render(screenshot(), elements: [], format: .png)
+    let body = try JSONEncoder().encode(["image": image.base64EncodedString()])
+    let task = Task {
+        try await VisionParser().parse(body: body) { _ in
+            withUnsafeCurrentTask { $0?.cancel() }
+            return ([], [])
+        }
+    }
+    await #expect(throws: CancellationError.self) { try await task.value }
+}

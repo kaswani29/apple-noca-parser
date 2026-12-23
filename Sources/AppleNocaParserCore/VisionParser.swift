@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 import ImageIO
 import UniformTypeIdentifiers
@@ -24,10 +25,13 @@ public struct VisionParser: Sendable {
         return try decode(data: data)
     }
 
+    private static let pngEnd: [UInt8] = [0, 0, 0, 0, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82]
+
     public static func decode(data: Data) throws -> CGImage {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
               let type = CGImageSourceGetType(source) as String?,
-              type == UTType.png.identifier || type == UTType.jpeg.identifier,
+              (type == UTType.png.identifier && data.suffix(pngEnd.count).elementsEqual(pngEnd)) ||
+              (type == UTType.jpeg.identifier && data.suffix(2).elementsEqual([0xff, 0xd9])),
               CGImageSourceGetStatus(source) == .statusComplete,
               let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
               let width = props[kCGImagePropertyPixelWidth] as? Int, width > 0,
@@ -37,9 +41,39 @@ public struct VisionParser: Sendable {
         guard width <= 64_000_000 / height else { throw ParserError.imageTooLarge }
         let options = [kCGImageSourceShouldCacheImmediately: true] as CFDictionary
         guard let image = CGImageSourceCreateImageAtIndex(source, 0, options),
+              image.width == width, image.height == height,
               CGImageSourceGetStatusAtIndex(source, 0) == .statusComplete
         else { throw ParserError.invalidImage }
-        return image
+        let orientation = props[kCGImagePropertyOrientation] as? Int ?? 1
+        return try upright(image, orientation: orientation)
+    }
+
+    // EXIF describes the displayed image. Apply its rotation and reflection once,
+    // in Core Graphics' y-up coordinates, before sharing pixels with Vision and SoM.
+    private static func upright(_ image: CGImage, orientation: Int) throws -> CGImage {
+        let w = CGFloat(image.width), h = CGFloat(image.height)
+        let transform: CGAffineTransform
+        switch orientation {
+        case 1: return image
+        case 2: transform = .init(a: -1, b: 0, c: 0, d: 1, tx: w, ty: 0)
+        case 3: transform = .init(a: -1, b: 0, c: 0, d: -1, tx: w, ty: h)
+        case 4: transform = .init(a: 1, b: 0, c: 0, d: -1, tx: 0, ty: h)
+        case 5: transform = .init(a: 0, b: -1, c: -1, d: 0, tx: h, ty: w)
+        case 6: transform = .init(a: 0, b: -1, c: 1, d: 0, tx: 0, ty: w)
+        case 7: transform = .init(a: 0, b: 1, c: 1, d: 0, tx: 0, ty: 0)
+        case 8: transform = .init(a: 0, b: 1, c: -1, d: 0, tx: h, ty: 0)
+        default: throw ParserError.invalidImage
+        }
+        let swapped = orientation >= 5
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let context = CGContext(data: nil, width: swapped ? image.height : image.width,
+                                      height: swapped ? image.width : image.height, bitsPerComponent: 8,
+                                      bytesPerRow: 0, space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        else { throw ParserError.invalidImage }
+        context.concatenate(transform)
+        context.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+        guard let result = context.makeImage() else { throw ParserError.invalidImage }
+        return result
     }
 
     private func detect(_ image: CGImage) throws -> ([Observation], [Observation]) {
@@ -92,25 +126,47 @@ public struct VisionParser: Sendable {
 
     func parseFile(at path: String, includeSoM: Bool, somFormatOverride: SoMFormat? = nil,
                    somPath: String? = nil, detect: Detector?) async throws -> ParsedDocument {
-        let path = (path as NSString).expandingTildeInPath
-        let url = URL(fileURLWithPath: path).resolvingSymlinksInPath()
-        let data: Data
-        do {
-            let info = try url.resourceValues(forKeys: [.isDirectoryKey, .isRegularFileKey])
-            if info.isDirectory == true { throw ParserError.isDirectory(path) }
-            guard info.isRegularFile == true else { throw ParserError.unreadable(path) }
-            data = try Data(contentsOf: url)
-        } catch let error as ParserError {
-            throw error
-        } catch CocoaError.fileReadNoSuchFile, CocoaError.fileNoSuchFile {
-            throw ParserError.fileNotFound(path)
-        } catch {
-            throw ParserError.unreadable(path)
-        }
+        let data = try Self.readFile(displayPath: path)
         let start = DispatchTime.now().uptimeNanoseconds
         return try await process(Self.decode(data: data), start: start, includeSoM: includeSoM,
                                  format: somFormatOverride ?? configuration.somFormat,
                                  somPath: somPath, detect: detect ?? self.detect)
+    }
+
+    private static func readFile(displayPath: String) throws -> Data {
+        let limit = 64 * 1024 * 1024
+        guard !displayPath.utf8.contains(0) else { throw ParserError.unreadable(displayPath) }
+        let path = (displayPath as NSString).expandingTildeInPath
+        let fd = Darwin.open(path, O_RDONLY | O_CLOEXEC | O_NONBLOCK)
+        guard fd >= 0 else {
+            if errno == ENOENT { throw ParserError.fileNotFound(displayPath) }
+            throw ParserError.unreadable(displayPath)
+        }
+        defer { Darwin.close(fd) }
+        var info = stat()
+        guard fstat(fd, &info) == 0 else { throw ParserError.unreadable(displayPath) }
+        switch info.st_mode & S_IFMT {
+        case S_IFDIR: throw ParserError.isDirectory(displayPath)
+        case S_IFREG: break
+        default: throw ParserError.unreadable(displayPath)
+        }
+        guard info.st_size <= limit else { throw ParserError.fileTooLarge(displayPath) }
+
+        // The file can grow after fstat. Probe one byte beyond the limit at most.
+        var data = Data()
+        var buffer = [UInt8](repeating: 0, count: 64 * 1024)
+        while true {
+            try Task.checkCancellation()
+            let count = min(buffer.count, limit - data.count + 1)
+            let n = Darwin.read(fd, &buffer, count)
+            if n == 0 { return data }
+            if n < 0 {
+                if errno == EINTR { continue }
+                throw ParserError.unreadable(displayPath)
+            }
+            guard n <= limit - data.count else { throw ParserError.fileTooLarge(displayPath) }
+            data.append(buffer, count: n)
+        }
     }
 
     private func process(_ image: CGImage, start: UInt64, includeSoM: Bool, format: SoMFormat,
@@ -126,16 +182,19 @@ public struct VisionParser: Sendable {
         var times = Timings()
         let size = ImageSize(width: image.width, height: image.height)
         times.decodeMs = elapsed()
+        try Task.checkCancellation()
         let (texts, rectangles) = try autoreleasepool { try detect(image) }
         times.visionMs = elapsed()
         var elements = Fusion.merge(texts: texts, rectangles: rectangles, size: size, limit: configuration.maxElements)
         times.mergeMs = elapsed()
 
+        try Task.checkCancellation()
         var report = GuardReport(enabled: false, status: "disabled")
         if configuration.enableFMGuard {
             report = await FMGuard.assess(&elements)
             times.fmGuardMs = elapsed()
         }
+        try Task.checkCancellation()
         var som: Data?
         var base64: String?
         if includeSoM {

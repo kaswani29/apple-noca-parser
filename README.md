@@ -4,7 +4,7 @@
 
 Turn a screenshot into UI labels, normalized click bounds, and an optional numbered Set-of-Mark (SoM) image. Run a [single CLI command](#standalone-cli), give an agent [two MCP tools](#native-stdio-mcp-server), or use the default [NVIDIA NOCA HTTP server](#nvidia-noca-http-server) as a drop-in `noca/parser` provider.
 
-**Apple Silicon · macOS 15+ · Swift 6 · no external SwiftPM dependencies.** Apple Vision processes screenshots locally. The optional risk guard needs macOS 26 and an available Apple Intelligence system model. PNG and JPEG inputs are limited to 64 million pixels.
+**Apple Silicon · macOS 15+ · Swift 6 · no external SwiftPM dependencies.** Apple Vision processes screenshots locally. The optional risk guard needs macOS 26 and an available Apple Intelligence system model. PNG and JPEG inputs are limited to 64 million pixels. Local image files are limited to 64 MiB.
 
 <p align="center">
   <img src="assets/noca_ane_demo.gif" alt="apple-noca-parser live 3-stage demo: raw macOS screenshot to Apple M4 ANE Set-of-Mark to macOS 26 FoundationModels risk guard" width="100%" />
@@ -60,16 +60,16 @@ apple-noca-parser parse screenshot.png --som out.png --accurate --enable-fm-guar
 
 Omit `--json` for a summary with dimensions, timings, IDs, normalized bounds, labels and risk badges. For a quick text-only pass, use `apple-noca-parser parse --fast screenshot.png`. Options can go before or after the input path. The default is accurate OCR. Both `--ocr-level fast|accurate` and `--max-elements N` work here too.
 
-`--som` creates missing parent directories. A `.jpg` or `.jpeg` output selects JPEG, otherwise the parser writes PNG. Override this with `--som-format png|jpeg`. Without `--som`, rendering is skipped. JSON output is one line with the [HTTP response fields](#example-response), omitting `som_image_base64` and adding `som_path` when the image is saved. Errors go to stderr with a nonzero exit status.
+`--som` creates missing parent directories and saves the overlay with owner-only permissions (`0600`). It refuses to overwrite the input image, including through hard links and symlinks. A `.jpg` or `.jpeg` output selects JPEG, otherwise the parser writes PNG. Override this with `--som-format png|jpeg`. Without `--som`, rendering is skipped. JSON output is one line with the [HTTP response fields](#example-response), omitting `som_image_base64` and adding `som_path` when the image is saved. Errors go to stderr with a nonzero exit status.
 
 ## Native stdio MCP server
 
-Run `apple-noca-parser mcp` as a local subprocess. It speaks newline-delimited JSON-RPC 2.0 on stdin/stdout. It supports the **2025-11-25** `initialize` handshake and **2026-07-28** `server/discover` with stateless `tools/list` and `tools/call` requests carrying `_meta["io.modelcontextprotocol/protocolVersion"]`. Notifications receive no reply. No HTTP listener is needed.
+Run `apple-noca-parser mcp` as a local subprocess. It speaks newline-delimited JSON-RPC 2.0 on stdin/stdout. Each request line may contain up to 1 MiB. It supports the **2025-11-25** `initialize` handshake and **2026-07-28** `server/discover` with stateless `tools/list` and `tools/call` requests carrying `_meta["io.modelcontextprotocol/protocolVersion"]`. Notifications receive no reply. No HTTP listener is needed.
 
 | Tool | Input |
 | --- | --- |
 | `parse_screenshot` | Required `image_path` to a local PNG or JPEG. Absolute paths and `~/` work. |
-| `capture_and_parse_screen` | Captures the current Mac screen, parses it and removes the temporary files. |
+| `capture_and_parse_screen` | Captures the main display, parses it and removes the temporary files. Capture times out after 15 seconds. |
 
 Both accept optional `mode` (`fast` or `accurate`), `draw_som` (default `false`) and `enable_risk_guard` (boolean). The response starts with compact JSON text. With `draw_som: true`, a second content block holds the numbered PNG. The server accepts `--ocr-level`, `--max-elements` and `--enable-fm-guard` as defaults. A tool error returns `isError: true` with a text explanation.
 
@@ -137,7 +137,9 @@ With no subcommand, the parser starts the existing HTTP server. The following co
 apple-noca-parser --host 127.0.0.1 --port 8095
 ```
 
-The default listener is `127.0.0.1:8095`. Stop it with Ctrl-C or SIGTERM. It serves one HTTP request per TCP connection and handles connections concurrently. Keep it on loopback unless you provide network access controls. The endpoint accepts screenshots without authentication or TLS.
+The default listener is `127.0.0.1:8095` and requires no configuration. Stop it with Ctrl-C or SIGTERM. To require authentication on `/parse` and `/v1/completions`, set a nonempty `APPLE_NOCA_TOKEN` in the server environment and send `Authorization: Bearer <token>` with each request. `/health` stays open. HTTP is unencrypted, so keep the listener on loopback unless you provide network access controls.
+
+The server accepts one request per connection, with up to 32 connections, two active parses and four queued parses. Additional connections close immediately. A full parse queue returns `503` with `Retry-After: 1`. Cross-site browser requests, foreign or null origins, and nonlocal Host headers on loopback return `403`.
 
 | Option | Default | Effect |
 | --- | --- | --- |

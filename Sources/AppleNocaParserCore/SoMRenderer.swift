@@ -51,8 +51,10 @@ enum SoMRenderer {
             // Place badge just above the box when space allows so label text stays readable.
             let y = boxTopY + height <= h ? boxTopY : max(0, boxTopY - height)
             let badge = CGRect(x: x, y: y, width: width, height: height)
+            guard badge.width > 0, badge.height > 0 else { continue }
             context.setFillColor(color(element))
-            context.addPath(CGPath(roundedRect: badge, cornerWidth: 6, cornerHeight: 6, transform: nil))
+            context.addPath(CGPath(roundedRect: badge, cornerWidth: min(6, badge.width / 2),
+                                   cornerHeight: min(6, badge.height / 2), transform: nil))
             context.fillPath()
             context.textPosition = CGPoint(x: (badge.midX - textWidth / 2).rounded(), y: badge.midY - 4)
             CTLineDraw(line, context)

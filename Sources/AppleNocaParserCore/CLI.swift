@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 import Network
 
@@ -111,6 +112,33 @@ public enum CLI {
         try FileHandle.standardOutput.write(contentsOf: Data(output.utf8))
     }
 
+    private static func writeOverlay(_ data: Data, to url: URL, input: String) throws {
+        var source = stat(), destination = stat()
+        guard stat(input, &source) == 0 else { throw UsageError("Cannot verify the input image before writing --som") }
+        if stat(url.path, &destination) == 0 {
+            guard source.st_dev != destination.st_dev || source.st_ino != destination.st_ino else {
+                throw UsageError("--som output must differ from the input image")
+            }
+        } else if errno != ENOENT {
+            throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
+        }
+
+        // Publish an already-private file atomically, with no world-readable window.
+        var temporary = Array(url.deletingLastPathComponent().appendingPathComponent(".som.XXXXXX").path.utf8CString)
+        let fd = mkstemp(&temporary)
+        guard fd >= 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+        let handle = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
+        do {
+            try handle.write(contentsOf: data)
+            guard fchmod(fd, 0o600) == 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+            try handle.close()
+            guard rename(temporary, url.path) == 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+        } catch {
+            unlink(temporary)
+            throw error
+        }
+    }
+
     static func executeParse(_ command: CLICommand, detect: VisionParser.Detector? = nil) async throws -> String {
         guard case let .parse(path, output, json, config, format) = command
         else { throw UsageError("Expected a parse command") }
@@ -119,7 +147,7 @@ public enum CLI {
         if let output, let data = doc.somImageData {
             let url = URL(fileURLWithPath: output)
             try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try data.write(to: url, options: .atomic)
+            try writeOverlay(data, to: url, input: (path as NSString).expandingTildeInPath)
         }
         if json { return String(decoding: doc.jsonData, as: UTF8.self) + "\n" }
 

@@ -62,3 +62,31 @@ private let size = ImageSize(width: 1280, height: 800)
     #expect(items.last?.confidence == 0.9877)
     #expect(items.allSatisfy { $0.interactivity })
 }
+
+@Test(arguments: [("Delete…", ElementType.button), ("Delete...", .button), ("Search…", .input)])
+func ellipsisControls(label: String, expected: ElementType) {
+    let text = Observation(box: Box(0.16, 0.12, 0.24, 0.18), confidence: 1, text: label)
+    let rect = Observation(box: Box(0.1, 0.1, 0.3, 0.2), confidence: 1)
+    let items = Fusion.merge(texts: [text], rectangles: [rect], size: size, limit: 1)
+    #expect(items.first?.type == expected)
+    let field = Observation(box: Box(0.15, 0.1, 0.65, 0.2), confidence: 1)
+    #expect(Fusion.merge(texts: [text], rectangles: [field], size: size, limit: 1).first?.type == .input)
+}
+
+@Test func guardWithoutCandidates() async {
+    var elements = [Element(type: .input, bbox: Box(0, 0, 1, 1), interactivity: true,
+                            content: "Search…", source: .fused, confidence: 1)]
+    let report = await FMGuard.assess(&elements)
+    #expect(!report.used && report.status == "no_candidates")
+    #expect(elements.first?.risk == nil)
+}
+
+@Test func guardKeepsHighestSeverity() {
+    var elements = (0...2).map { Element(id: $0, type: .button, bbox: Box(0, 0, 1, 1),
+        interactivity: true, content: "Action", source: .fused, confidence: 1) }
+    let ids = FMGuard.apply([(1, "low", "initial"), (0, "high", "destructive"), (0, "medium", "later"),
+                             (1, "medium", "purchase"), (1, "low", "later")], to: &elements)
+    #expect(ids == [0, 1])
+    #expect(elements.map(\.risk) == ["high", "medium", "none"])
+    #expect(elements.map(\.riskReason) == ["destructive", "purchase", nil])
+}

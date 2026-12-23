@@ -8,11 +8,19 @@ func fail(_ message: String) -> Never {
 
 @MainActor
 func serve(host: String, port: UInt16, configuration: ParserConfiguration) -> Never {
+    let token = ProcessInfo.processInfo.environment["APPLE_NOCA_TOKEN"]
     let server: HTTPServer
     do {
-        server = try HTTPServer(host: host, port: port, configuration: configuration)
+        server = try HTTPServer(host: host, port: port, configuration: configuration,
+                                expectedBearerToken: token)
     } catch {
         fail("cannot start listener: \(error)")
+    }
+    if !server.isLoopback {
+        let warning = token?.isEmpty != false
+            ? "Network clients can submit screenshots without authentication. Set APPLE_NOCA_TOKEN to require a bearer token."
+            : "APPLE_NOCA_TOKEN protects parsing, but /health remains unauthenticated and HTTP is unencrypted."
+        FileHandle.standardError.write(Data("apple-noca-parser: warning: listening on \(host). \(warning)\n".utf8))
     }
     let signals = [SIGINT, SIGTERM].map { number in
         signal(number, SIG_IGN)

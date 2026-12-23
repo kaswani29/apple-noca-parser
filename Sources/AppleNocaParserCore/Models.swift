@@ -103,7 +103,7 @@ public struct ParsedDocument: Sendable {
 }
 
 public enum ParserError: LocalizedError, Equatable {
-    case fileNotFound(String), isDirectory(String), unreadable(String)
+    case fileNotFound(String), isDirectory(String), unreadable(String), fileTooLarge(String)
     case invalidImage, imageTooLarge, renderingFailed
 
     public var errorDescription: String? {
@@ -111,6 +111,7 @@ public enum ParserError: LocalizedError, Equatable {
         case .fileNotFound(let path): "File not found: \(path)"
         case .isDirectory(let path): "Path is a directory: \(path)"
         case .unreadable(let path): "Cannot read image file: \(path)"
+        case .fileTooLarge(let path): "Image file exceeds the 64 MiB limit: \(path)"
         case .invalidImage: "Invalid image. Expected a complete PNG or JPEG."
         case .imageTooLarge: "Image exceeds the 64 MP (64,000,000 pixel) limit."
         case .renderingFailed: "Failed to render the Set-of-Mark image."

@@ -119,7 +119,7 @@ enum Fusion {
             let content = labels.map(\.text).joined(separator: " ")
             let lower = content.lowercased()
             let placeholder = ["search", "enter ", "type ", "email", "password", "filter "]
-                .contains { lower.hasPrefix($0) } || lower.hasSuffix("…") || lower.hasSuffix("...")
+                .contains { lower.hasPrefix($0) }
             let sparse = labels.reduce(0.0) { $0 + $1.box.width } < rect.box.width * 0.45
             let input = placeholder || (aspect(rect.box) >= 3 && sparse && labels[0].box.x1 < rect.box.x1 + 0.2 * rect.box.width)
             let score = (rect.confidence + labels.map(\.confidence).reduce(0, +) / Double(labels.count)) / 2

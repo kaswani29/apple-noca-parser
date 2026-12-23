@@ -112,3 +112,54 @@ func parseFlags(output: String, inferred: SoMFormat) throws {
     }
     #expect(throws: ParserError.invalidImage) { try VisionParser.decode(data: Data()) }
 }
+
+@Test func privateOverlayAndInputAliases() async throws {
+    let dir = try fixtureDirectory()
+    let manager = FileManager.default
+    defer { try? manager.removeItem(at: dir) }
+    let input = dir.appendingPathComponent("source.png")
+    let hardLink = dir.appendingPathComponent("hard.png")
+    let symlink = dir.appendingPathComponent("symbolic.png")
+    let data = try SoMRenderer.render(screenshot(), elements: [], format: .png)
+    try data.write(to: input)
+    try manager.linkItem(at: input, to: hardLink)
+    try manager.createSymbolicLink(at: symlink, withDestinationURL: input)
+    for output in [input, hardLink, symlink] {
+        let command = try CLI.parse(arguments: ["parse", input.path, "--som", output.path])
+        do {
+            _ = try await CLI.executeParse(command, detect: fixtureDetector)
+            Issue.record("Accepted an alias of the input image")
+        } catch {
+            #expect(error.localizedDescription.contains("--som"))
+        }
+        #expect(try Data(contentsOf: output) == data)
+        #expect(try Data(contentsOf: input) == data)
+    }
+
+    let output = dir.appendingPathComponent("marks.png")
+    let command = try CLI.parse(arguments: ["parse", input.path, "--som", output.path])
+    for _ in 0..<2 {
+        _ = try await CLI.executeParse(command, detect: fixtureDetector)
+        let attributes = try manager.attributesOfItem(atPath: output.path)
+        #expect(attributes[.posixPermissions] as? Int == 0o600)
+        try manager.setAttributes([.posixPermissions: 0o644], ofItemAtPath: output.path)
+    }
+}
+
+@Test func rejectLargeAndNonregularFiles() async throws {
+    let dir = try fixtureDirectory()
+    defer { try? FileManager.default.removeItem(at: dir) }
+    let file = dir.appendingPathComponent("oversized.png")
+    try Data().write(to: file)
+    let handle = try FileHandle(forWritingTo: file)
+    try handle.truncate(atOffset: 64 * 1024 * 1024 + 1)
+    try handle.close()
+    await #expect(throws: ParserError.fileTooLarge(file.path)) {
+        try await VisionParser().parseFile(at: file.path, includeSoM: false)
+    }
+    let fifo = dir.appendingPathComponent("fifo").path
+    try #require(mkfifo(fifo, 0o600) == 0)
+    await #expect(throws: ParserError.unreadable(fifo)) {
+        try await VisionParser().parseFile(at: fifo, includeSoM: false)
+    }
+}

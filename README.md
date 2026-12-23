@@ -1,5 +1,7 @@
 # apple-noca-parser
 
+[![CI](https://github.com/kaswani29/apple-noca-parser/actions/workflows/ci.yml/badge.svg)](https://github.com/kaswani29/apple-noca-parser/actions/workflows/ci.yml)
+
 A local Swift 6 provider for NVIDIA NOCA’s `noca/parser` route. It accepts a PNG or JPEG screenshot and returns UI elements, normalized click bounds, and an optional numbered Set-of-Mark (SoM) image. The router and direct clients can read the same response.
 
 The package targets macOS 15 or later on Apple Silicon. It uses Apple frameworks only, with no SwiftPM dependencies or model downloads of its own (486 KB release binary). The optional risk guard requires macOS 26 and an available Apple Intelligence system model.
@@ -42,6 +44,18 @@ The default listener is `127.0.0.1:8095`. Stop it with Ctrl-C or SIGTERM. It ser
 | `--max-elements <N>` | `128` | Keep up to N elements in reading order |
 | `--enable-fm-guard` | off | Assess risky actions with Foundation Models |
 | `--help`, `--version` | | Print usage or version and exit |
+
+### Run at login with LaunchAgent
+
+Build the release binary first and stop any foreground parser using the same port. From the repository in your macOS login session, run the command you need.
+
+```sh
+./scripts/install_launchagent.sh --dry-run  # Preview the plist
+./scripts/install_launchagent.sh            # Install and start the agent
+./scripts/install_launchagent.sh --uninstall # Stop and remove the agent
+```
+
+The agent runs with your user account and writes logs to `~/Library/Logs/apple-noca-parser`. Use `./scripts/install_launchagent.sh --help` to see the available options.
 
 ## Connect NOCA
 

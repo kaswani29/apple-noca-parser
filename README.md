@@ -1,8 +1,8 @@
-# apple-noca-parser
+# Apple NOCA Parser — 33 ms Zero-VRAM Screen Parser for NVIDIA NOCA on Apple Silicon
 
 [![CI](https://github.com/kaswani29/apple-noca-parser/actions/workflows/ci.yml/badge.svg)](https://github.com/kaswani29/apple-noca-parser/actions/workflows/ci.yml)
 
-A local Swift 6 provider for NVIDIA NOCA’s `noca/parser` route. It accepts a PNG or JPEG screenshot and returns UI elements, normalized click bounds, and an optional numbered Set-of-Mark (SoM) image. The router and direct clients can read the same response.
+**Turn any Apple Silicon Mac into the zero-VRAM "Eyes" for NVIDIA NOCA.** A 486 KB native Swift 6 drop-in provider for `noca/parser` powered by Apple's Vision Neural Engine: accepts a PNG/JPEG screenshot and returns UI elements, normalized click bounds, and an optional numbered Set-of-Mark (SoM) image in **33–123 ms/frame** — keeping 100% of your discrete GPU VRAM free for the LLM.
 
 The package targets macOS 15 or later on Apple Silicon. It uses Apple frameworks only, with no SwiftPM dependencies or model downloads of its own (486 KB release binary). The optional risk guard requires macOS 26 and an available Apple Intelligence system model.
 
